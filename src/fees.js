@@ -15,10 +15,8 @@ function feesSummaryHtml(name) {
   <h2 id="fees-summary-h">Cancellation and fees at a glance</h2>
   <p class="fees-summary-lead">The same summary appears on our <a href="/refund-cancellation">Refund and Cancellation Policy</a> and our <a href="/charges-fees">Charges and Fees</a> page.</p>
   <ul>
-    <!-- CLIENT QUESTION Q1: the Refund page used to say "no cancellation fee within 24 hours"; the fee table charges $25 after the first 4 hours. Wording follows the table until the client confirms. -->
-    <!-- CLIENT QUESTION Q2: the old table listed three windows but only two amounts; confirm that $25 also applies after midnight within 24 hours. Q3: per booking or per ticket? Q4: which time zone is "midnight"? -->
-    <li><strong>Cancelling within 24 hours of booking:</strong> no charge if you cancel within the first 4 hours after booking and before midnight on the day of booking. After that, while still within 24 hours of booking, the cancellation fee is $25 per booking. The after-midnight part of the 24-hour window applies to USA websites only.</li>
-    <li><strong>Cancelling after the first 24 hours:</strong> a cancellation fee applies; the amounts for future credit and for a refund are in the fee table on the <a href="/charges-fees">Charges and Fees</a> page. A refund is possible only if the fare rules allow money back.</li>
+    <li><strong>Currency:</strong> all fees are in US dollars (USD).</li>
+    <li><strong>Cancelling a booking:</strong> a cancellation fee applies; the amounts for future credit and for a refund are in the fee table on the <a href="/charges-fees">Charges and Fees</a> page. A refund is possible only if the fare rules allow money back.</li>
     <li><strong>Booking fee:</strong> the booking fee charged for your original reservation is non-refundable.</li>
     <!-- CLIENT QUESTION Q5: is the "post-ticketing service fee" the same charge as "Cancellation With an Agent for a Refund" in the fee table? Its amount is not stated anywhere. -->
     <li><strong>Post-ticketing service fee:</strong> when the airline or supplier rules allow a refund, ${esc(name)} may charge a post-ticketing service fee for each passenger and each ticket. If the supplier does not issue the refund, we return this fee.</li>
