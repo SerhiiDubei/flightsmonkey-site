@@ -127,6 +127,7 @@
     box.appendChild(title);
     if (popup.text) box.appendChild(el('p', '', popup.text));
     box.appendChild(call);
+    if (conf.independentNote) box.appendChild(el('p', 'fm-popup-note', conf.independentNote));
     document.body.appendChild(box);
 
     x.addEventListener('click', function () { closePopup(box, 'close_button'); });

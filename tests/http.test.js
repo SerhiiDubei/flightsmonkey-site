@@ -75,8 +75,31 @@ async function testPages() {
     if (ok) {
       check(`${p} без незаповнених {{`, !/\{\{[A-Z_]+\}\}/.test(r.body));
       check(`${p} має футер`, /<footer/i.test(r.body));
+      // compliance 11.11.2026: every page says in the footer that we are not an airline
+      check(`${p} футер: незалежна агенція`, /class="fm-independent-footer">[^<]*independent third-party travel agency[^<]*not affiliated with/.test(r.body));
     }
   }
+  await testCompliance();
+}
+
+/** compliance 11.11.2026: disclosure strip by hero/logos; one fee wording on both legal pages */
+async function testCompliance() {
+  section('Комплаєнс: незалежна агенція, однакові умови скасування');
+  const HERO = ['/', '/alaska-flights', '/hawaii-flights', '/singapore-flights', '/canada', '/explore-toronto', '/fly-to-mexico'];
+  for (const p of HERO) {
+    const r = await new Session().req(p, { label: `strip ${p}` });
+    check(`${p}: смуга про незалежність`, /class="fm-independent"/.test(r.body));
+  }
+  const home = (await new Session().req('/', { label: 'home order' })).body;
+  check('головна: смуга стоїть перед лого авіакомпаній',
+    home.indexOf('class="fm-independent"') > 0 && home.indexOf('class="fm-independent"') < home.indexOf('trust-airlines'));
+  const block = (b) => (b.match(/<section class="fees-summary"[\s\S]*?<\/section>/) || [''])[0];
+  const fees = block((await new Session().req('/charges-fees', { label: 'fees summary' })).body);
+  const refund = block((await new Session().req('/refund-cancellation', { label: 'refund summary' })).body);
+  check('зведення умов є на /charges-fees', fees.length > 500);
+  check('зведення умов однакове на /charges-fees і /refund-cancellation', fees.length > 500 && fees === refund);
+  check('/refund-cancellation більше не обіцяє скасування без збору за 24 год',
+    !/will not charge any cancellation fee/.test((await new Session().req('/refund-cancellation', { label: 'refund old text' })).body));
 }
 
 async function testMisc() {
@@ -141,6 +164,7 @@ async function testSearchFlow() {
   check('заголовок JFK TO LAX', /JFK TO LAX/.test(page.body));
   check('кількість пасажирів = 3', /3\s+Passenger\(s\)/.test(page.body));
   check('немає незаповнених {{', !/\{\{[A-Z_]+\}\}/.test(page.body));
+  check('результати: смуга про незалежність над рейсами', /class="fm-independent"/.test(page.body));
 
   const fr = await s.req('/airline/flightResponse/0', { label: 'flightResponse/0' });
   const cards = (fr.body.match(/<form/g) || []).length;

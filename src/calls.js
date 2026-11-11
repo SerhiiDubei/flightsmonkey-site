@@ -53,6 +53,7 @@ function clientConfig(phone, phoneDisplay) {
     phoneDisplay,
     popup: d.popup || { enabled: false },
     adsCallConversion: cfg.analytics.adsCallConversion || '',
+    independentNote: `${cfg.site.name} is an independent travel agency, not an airline.`,
   };
   return JSON.stringify(conf).replace(/</g, '\\u003c');
 }
@@ -83,6 +84,29 @@ function airlinesHtml() {
 </section>`;
 }
 
+// Independent-agency disclosure (client compliance, 11.11.2026): the site shows airline names
+// and logos and sells by phone, so every page must say plainly that we are not an airline.
+// One wording, three sizes: a strip by the hero/logos, a paragraph in the footer, a short
+// line next to phone numbers.
+function independentText(name) {
+  return `${esc(name)} is an independent third-party travel agency. We are not affiliated with, endorsed by, or acting on behalf of any airline. Airline names and logos are used only to identify the carriers we can book.`;
+}
+
+function independentStripHtml(name) {
+  return `
+<aside class="fm-independent" role="note" aria-label="Independent travel agency">
+  <div class="container"><p><i class="fa-solid fa-circle-info" aria-hidden="true"></i> <span>${independentText(name)}</span></p></div>
+</aside>`;
+}
+
+function independentFooterHtml(name) {
+  return `<p class="fm-independent-footer">${independentText(name)}</p>`;
+}
+
+function independentNoteHtml(name) {
+  return `<p class="fm-independent-note">${esc(name)} is an independent travel agency, not an airline.</p>`;
+}
+
 /** Shown only when data/reviews.json has real reviews — an empty block is never rendered. */
 function reviewsHtml() {
   const r = readJson('reviews.json', { items: [] });
@@ -104,7 +128,7 @@ function reviewsHtml() {
 
 /** Tags added to every page: the calls stylesheet in <head>; GA4 (if set) and the calls script before </body>. */
 function headTags() {
-  return '<link href="/assets/css/calls.css?v=10" rel="stylesheet" />';
+  return '<link href="/assets/css/calls.css?v=11" rel="stylesheet" />';
 }
 
 function bodyTags(phone, phoneDisplay) {
@@ -114,7 +138,8 @@ function bodyTags(phone, phoneDisplay) {
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',${JSON.stringify(ga)});</script>` : '';
   return `${gaTags}
 <script id="fm-calls-config" type="application/json">${clientConfig(phone, phoneDisplay)}</script>
-<script src="/assets/js/calls.js?v=3" defer></script>`;
+<script src="/assets/js/calls.js?v=4" defer></script>`;
 }
 
-module.exports = { deals, dealsHtml, airlinesHtml, reviewsHtml, headTags, bodyTags, priceLabel };
+module.exports = { deals, dealsHtml, airlinesHtml, reviewsHtml, headTags, bodyTags, priceLabel,
+  independentText, independentStripHtml, independentFooterHtml, independentNoteHtml };

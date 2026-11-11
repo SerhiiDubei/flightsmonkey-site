@@ -5,6 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const cfg = require('./config');
 const calls = require('./calls');
+const fees = require('./fees');
 
 const cache = new Map();
 const PROD = process.env.NODE_ENV === 'production';
@@ -66,6 +67,12 @@ function brandVars() {
     STICKY_LABEL: (calls.deals().sticky || {}).label || 'Fares you will not find online',
     AIRLINES_BLOCK: calls.airlinesHtml(),
     REVIEWS_BLOCK: calls.reviewsHtml(),
+    // Independent-agency disclosure (compliance 11.11.2026), see calls.js
+    INDEPENDENT_STRIP: calls.independentStripHtml(s.name),
+    INDEPENDENT_FOOTER: calls.independentFooterHtml(s.name),
+    INDEPENDENT_NOTE: calls.independentNoteHtml(s.name),
+    // Same cancellation/fee wording on /refund-cancellation and /charges-fees (compliance 11.11.2026)
+    FEES_SUMMARY: fees.feesSummaryHtml(s.name),
   };
 }
 

@@ -252,3 +252,30 @@ a.feature-card::after { content: "Call"; margin-left: auto; font-size: .75rem; f
   .three-box { display: none; }
   .hero-call { display: none; }
 }
+
+/* --- Independent-agency disclosure (client compliance, 11.11.2026) ----
+   Strip under the hero / above results, paragraph in the footer, short line
+   by the phone numbers. Text comes from src/calls.js. */
+.fm-independent { background: var(--gold-tint); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.fm-independent p { margin: 0; padding: var(--s3) 0; display: flex; gap: var(--s2); align-items: flex-start; justify-content: center; font-size: .9rem; line-height: 1.45; color: var(--ink); }
+.fm-independent i { flex: none; margin-top: 3px; color: var(--gold-700); }
+@media (max-width: 767.98px) { .fm-independent p { font-size: .82rem; padding: var(--s2) 0; justify-content: flex-start; } }
+
+.fm-independent-footer { margin: 0 auto; padding: var(--s4) 0 var(--s2); max-width: 880px; text-align: center; font-size: .82rem; line-height: 1.5; color: rgba(244,248,246,.78); }
+
+.fm-independent-note { margin: var(--s2) 0 0; font-size: .78rem; line-height: 1.35; color: var(--text-muted); }
+.flight-iconbox .fm-independent-note { color: rgba(255,255,255,.8); }
+@media (max-width: 767.98px) { .flight-iconbox .fm-independent-note { display: none; } }
+.mobile-support .fm-independent-note { text-align: center; }
+.fm-popup .fm-popup-note { margin: var(--s2) 0 0; font-size: .75rem; }
+
+/* --- Cancellation and fee summary, same text on /refund-cancellation and /charges-fees --- */
+.fees-summary { margin: var(--s5) 0; padding: var(--s4) var(--s5); background: var(--cream); border: 1px solid var(--border); border-left: 4px solid var(--gold); border-radius: var(--radius-sm); }
+.fees-summary h2 { margin: 0 0 var(--s2); font-size: 1.3rem; color: var(--ink); }
+.fees-summary-lead { margin: 0 0 var(--s3); font-size: .9rem; color: var(--text-muted); }
+.fees-summary ul { margin: 0; padding-left: 1.2em; }
+.fees-summary li { margin-bottom: var(--s2); line-height: 1.5; }
+@media (max-width: 767.98px) { .fees-summary { padding: var(--s3) var(--s4); } .fees-summary h2 { font-size: 1.15rem; } }
+.fee-table { margin-bottom: var(--s3); border: 1px solid var(--border); }
+.fee-table th[scope="colgroup"] { text-align: center; }
+@media (max-width: 767.98px) { .fee-table th, .fee-table td { padding: var(--s2); font-size: .85rem; } }
