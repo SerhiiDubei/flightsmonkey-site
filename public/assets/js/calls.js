@@ -157,6 +157,78 @@
     }
   }
 
+  // ---- Help pop-up: full screen on phones, centred card on desktop -------
+  // Every page except the flight results (they have their own call card). Once per session.
+  var help = conf.helpPopup || {};
+  var HELP_SEEN = 'fm_help_popup';
+  function helpSeen() { var s = storage('sessionStorage'); try { return !!s && s.getItem(HELP_SEEN) === '1'; } catch (e) { return false; } }
+
+  function closeHelp(box, how) {
+    if (!box.parentNode) return;
+    box.parentNode.removeChild(box);
+    document.documentElement.classList.remove('fm-help-open');
+    track('phone_popup_closed', { how: how, popup: 'help' });
+  }
+
+  function showHelp(reason) {
+    if (!help.enabled || helpSeen() || document.querySelector('.fm-help')) return false;
+    var s = storage('sessionStorage');
+    if (s) { try { s.setItem(HELP_SEEN, '1'); } catch (e) {} }
+
+    var box = el('div', 'fm-help');
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    box.setAttribute('aria-labelledby', 'fm-help-title');
+    box.setAttribute('data-call-source', 'help_popup');
+    var card = el('div', 'fm-help-card');
+    var x = el('button', 'fm-help-x', '\u00d7');
+    x.type = 'button';
+    x.setAttribute('aria-label', 'Close');
+    var head = el('div', 'fm-help-head');
+    head.appendChild(el('span', 'fm-help-badge', help.badge || ''));
+    head.appendChild(x);
+    card.appendChild(head);
+    if (help.image) {
+      var img = el('img', 'fm-help-img');
+      img.src = help.image; img.alt = 'A support agent'; img.width = 640; img.height = 360;
+      card.appendChild(img);
+    }
+    var title = el('h2', 'fm-help-title', help.title || 'Need help?');
+    title.id = 'fm-help-title';
+    card.appendChild(title);
+    if (help.subtitle) card.appendChild(el('p', 'fm-help-sub', help.subtitle));
+    if (help.text) card.appendChild(el('p', 'fm-help-text', help.text));
+    var call = el('a', 'fm-help-call');
+    call.href = 'tel:' + (conf.phone || '');
+    call.setAttribute('data-call-number', '');
+    var lab = el('span', 'fm-help-call-label');
+    lab.appendChild(el('i', 'fa-solid fa-phone'));
+    lab.appendChild(document.createTextNode(' ' + (help.button || 'Call')));
+    call.appendChild(lab);
+    var num = el('span', 'fm-help-call-num', conf.phoneDisplay || conf.phone || '');
+    num.setAttribute('data-call-display', '');
+    call.appendChild(num);
+    if (help.buttonNote) call.appendChild(el('span', 'fm-help-call-note', help.buttonNote));
+    card.appendChild(call);
+    if (help.footer) card.appendChild(el('p', 'fm-help-foot', help.footer));
+    if (conf.independentNote) card.appendChild(el('p', 'fm-help-foot fm-help-note', conf.independentNote));
+    box.appendChild(card);
+    document.body.appendChild(box);
+    document.documentElement.classList.add('fm-help-open');
+
+    x.addEventListener('click', function () { closeHelp(box, 'close_button'); });
+    box.addEventListener('click', function (e) { if (e.target === box) closeHelp(box, 'backdrop'); });
+    document.addEventListener('keydown', function onKey(e) {
+      if (e.key === 'Escape') { closeHelp(box, 'escape'); document.removeEventListener('keydown', onKey); }
+    });
+    track('phone_popup_shown', { reason: reason, popup: 'help' });
+    return true;
+  }
+
+  if (help.enabled && !onResults && !/^\/(book|thank|payment|confirm)/i.test(location.pathname)) {
+    setTimeout(function () { showHelp('timer'); }, (Number(help.showAfterSeconds) || 8) * 1000);
+  }
+
   // ---- One place to change the number (for a call-tracking service) ------
   function setPhone(e164, display) {
     var old = conf.phone;
@@ -167,6 +239,6 @@
     document.querySelectorAll('[data-call-display]').forEach(function (n) { n.textContent = conf.phoneDisplay; });
   }
 
-  window.FMCalls = { setPhone: setPhone, showPopup: showPopup, track: track, attribution: function () { return readAttr(); } };
+  window.FMCalls = { setPhone: setPhone, showPopup: showPopup, showHelp: showHelp, track: track, attribution: function () { return readAttr(); } };
 })();
 

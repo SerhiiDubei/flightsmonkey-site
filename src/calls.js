@@ -52,6 +52,7 @@ function clientConfig(phone, phoneDisplay) {
     phone,
     phoneDisplay,
     popup: d.popup || { enabled: false },
+    helpPopup: d.helpPopup || { enabled: false },
     adsCallConversion: cfg.analytics.adsCallConversion || '',
     independentNote: `${cfg.site.name} is an independent travel agency, not an airline.`,
   };
@@ -128,7 +129,7 @@ function reviewsHtml() {
 
 /** Tags added to every page: the calls stylesheet in <head>; GA4 (if set) and the calls script before </body>. */
 function headTags() {
-  return '<link href="/assets/css/calls.css?v=11" rel="stylesheet" />';
+  return '<link href="/assets/css/calls.css?v=13" rel="stylesheet" />';
 }
 
 function bodyTags(phone, phoneDisplay) {
@@ -138,7 +139,7 @@ function bodyTags(phone, phoneDisplay) {
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',${JSON.stringify(ga)});</script>` : '';
   return `${gaTags}
 <script id="fm-calls-config" type="application/json">${clientConfig(phone, phoneDisplay)}</script>
-<script src="/assets/js/calls.js?v=4" defer></script>`;
+<script src="/assets/js/calls.js?v=6" defer></script>`;
 }
 
 module.exports = { deals, dealsHtml, airlinesHtml, reviewsHtml, headTags, bodyTags, priceLabel,

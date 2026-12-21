@@ -10,6 +10,18 @@
       { "route": "Flights to Canada", "note": "Ask an agent for today's phone-only fare", "price": null }
     ]
   },
+  "helpPopup": {
+    "enabled": true,
+    "badge": "24/7 Customer Support",
+    "title": "Need Help With Your Booking?",
+    "subtitle": "We're Just One Call Away!",
+    "text": "Our travel support team is ready to assist you with flight bookings, reservations and travel inquiries.",
+    "button": "Call our support team",
+    "buttonNote": "Speak with a Travel Specialist Today",
+    "footer": "Your travel assistance is just a phone call away.",
+    "image": "/assets/images/agent.bf4ac55b.jpg",
+    "showAfterSeconds": 8
+  },
   "popup": {
     "enabled": true,
     "title": "Call now — it's faster",
