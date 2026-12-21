@@ -14,6 +14,20 @@ function readJson(name, fallback) {
   try { return JSON.parse(fs.readFileSync(path.join(DATA, name), 'utf8')); } catch (_) { return fallback; }
 }
 
+// Help pop-up defaults live in code: on Vercel data/ is not bundled into the function, so the JSON is not readable there.
+const HELP_POPUP = {
+  enabled: true,
+  badge: '24/7 Customer Support',
+  title: 'Need Help With Your Booking?',
+  subtitle: "We're Just One Call Away!",
+  text: 'Our travel support team is ready to assist you with flight bookings, reservations and travel inquiries.',
+  button: 'Call our support team',
+  buttonNote: 'Speak with a Travel Specialist Today',
+  footer: 'Your travel assistance is just a phone call away.',
+  image: '/assets/images/agent.bf4ac55b.jpg',
+  showAfterSeconds: 8,
+};
+
 function deals() {
   return readJson('phone-deals.json', { banners: { enabled: false, items: [] }, popup: { enabled: false }, sticky: {} });
 }
@@ -52,7 +66,7 @@ function clientConfig(phone, phoneDisplay) {
     phone,
     phoneDisplay,
     popup: d.popup || { enabled: false },
-    helpPopup: d.helpPopup || { enabled: false },
+    helpPopup: Object.assign({}, HELP_POPUP, d.helpPopup || {}),
     adsCallConversion: cfg.analytics.adsCallConversion || '',
     independentNote: `${cfg.site.name} is an independent travel agency, not an airline.`,
   };
@@ -139,7 +153,7 @@ function bodyTags(phone, phoneDisplay) {
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',${JSON.stringify(ga)});</script>` : '';
   return `${gaTags}
 <script id="fm-calls-config" type="application/json">${clientConfig(phone, phoneDisplay)}</script>
-<script src="/assets/js/calls.js?v=6" defer></script>`;
+<script src="/assets/js/calls.js?v=7" defer></script>`;
 }
 
 module.exports = { deals, dealsHtml, airlinesHtml, reviewsHtml, headTags, bodyTags, priceLabel,
