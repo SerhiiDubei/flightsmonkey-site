@@ -36,7 +36,7 @@
     ],
     "searchTitle": "Your Journey Starts Here",
     "image": "/assets/images/help-agent.jpg",
-    "showAfterSeconds": 8,
+    "showAfterSeconds": 1,
     "routes": [
       [
         "Los Angeles",

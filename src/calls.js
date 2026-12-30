@@ -39,7 +39,7 @@ const HELP_POPUP = {
     ["New York","JFK","Bangkok","BKK"]
   ],
   "image": "/assets/images/help-agent.jpg",
-  "showAfterSeconds": 8
+  "showAfterSeconds": 1
 };
 
 function deals() {
