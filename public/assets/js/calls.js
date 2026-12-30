@@ -157,7 +157,7 @@
     }
   }
 
-  // ---- Help pop-up: full screen on phones, centred card on desktop -------
+  // ---- Help pop-up: scrollable full page on phones, small card on desktop --
   // Every page except the flight results (they have their own call card). Once per session.
   var help = conf.helpPopup || {};
   var HELP_SEEN = 'fm_help_popup';
@@ -170,12 +170,177 @@
     track('phone_popup_closed', { how: how, popup: 'help' });
   }
 
+  // A tel: link with an optional icon; the number stays replaceable through FMCalls.setPhone()
+  function callLink(cls, icon, label, withNumber) {
+    var a = el('a', cls);
+    a.href = 'tel:' + (conf.phone || '');
+    a.setAttribute('data-call-number', '');
+    if (icon) a.appendChild(el('i', 'fa-solid ' + icon));
+    if (label) a.appendChild(el('span', 'fm-help-label', label));
+    if (withNumber) {
+      var num = el('span', 'fm-help-num', conf.phoneDisplay || conf.phone || '');
+      num.setAttribute('data-call-display', '');
+      a.appendChild(num);
+    }
+    return a;
+  }
+
+  // Phones: a full page built 1:1 to the client's reference (blue layout, 29.12.2026). Desktop keeps its own card.
+  function icon(name) { return el('i', 'fa-solid ' + name); }
+
+  function phoneBar(where) {
+    var a = callLink('fmm-bar fmm-bar--' + where, '', '', false);
+    var ico = el('span', 'fmm-bar-ico');
+    ico.appendChild(icon('fa-phone-volume'));
+    a.appendChild(ico);
+    var txt = el('span', 'fmm-bar-txt');
+    txt.appendChild(el('span', '', help.stripe || 'Call us'));
+    var num = el('b', '', conf.phoneDisplay || conf.phone || '');
+    num.setAttribute('data-call-display', '');
+    txt.appendChild(num);
+    a.appendChild(txt);
+    return a;
+  }
+
+  // Tabs work here; a tap on a field or on Search closes the pop-up and continues in the real search form of the site
+  function phoneSearch(box) {
+    var wrap = el('div', 'fmm-search');
+    wrap.appendChild(el('h3', '', help.searchTitle || 'Your Journey Starts Here'));
+    var trip = 'round';
+    var tabs = el('div', 'fmm-tabs');
+    [['round', 'Round Trip'], ['oneway', 'One Way']].forEach(function (t) {
+      var b = el('button', 'fmm-tab', t[1]);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(t[0] === trip));
+      b.addEventListener('click', function () {
+        trip = t[0];
+        tabs.querySelectorAll('.fmm-tab').forEach(function (n) { n.setAttribute('aria-pressed', String(n === b)); });
+      });
+      tabs.appendChild(b);
+    });
+    wrap.appendChild(tabs);
+
+    function toSearch(target) {
+      closeHelp(box, 'search');
+      var form = document.getElementById('searchbox');
+      if (!form) { location.href = '/'; return; }
+      var radio = document.getElementById(trip);
+      if (radio && !radio.checked) radio.click();
+      form.scrollIntoView({ block: 'start' });
+      var field = target && form.querySelector(target);
+      if (field) field.click();
+    }
+    [['fa-plane-departure', 'Leaving from', '.origin_focus'], ['fa-plane-arrival', 'Going to', '.destination_focus']].forEach(function (f, i) {
+      var b = el('button', 'fmm-field');
+      b.type = 'button';
+      b.appendChild(icon(f[0]));
+      b.appendChild(el('span', '', f[1]));
+      if (i === 0) b.appendChild(icon('fa-right-left fmm-swap'));
+      b.addEventListener('click', function () { toSearch(f[2]); });
+      wrap.appendChild(b);
+    });
+    var go = el('button', 'fmm-go');
+    go.type = 'button';
+    go.appendChild(icon('fa-magnifying-glass'));
+    go.appendChild(document.createTextNode(' Search Flights'));
+    go.addEventListener('click', function () { toSearch(''); });
+    wrap.appendChild(go);
+    return wrap;
+  }
+
+  // Same cards as the reference, but "Call for price" instead of invented fares and airlines
+  function phoneFares() {
+    var list = el('div', 'fmm-fares');
+    (help.routes || []).forEach(function (r) {
+      var row = el('div', 'fmm-fare');
+      var logo = el('span', 'fmm-fare-logo');
+      logo.appendChild(icon('fa-plane'));
+      row.appendChild(logo);
+      function stop(city, code) {
+        var s = el('span', 'fmm-stop');
+        s.appendChild(el('small', '', city));
+        s.appendChild(el('b', '', code));
+        return s;
+      }
+      row.appendChild(stop(r[0], r[1]));
+      var line = el('span', 'fmm-line');
+      line.appendChild(icon('fa-plane-departure'));
+      row.appendChild(line);
+      row.appendChild(stop(r[2], r[3]));
+      var end = el('span', 'fmm-fare-end');
+      end.appendChild(el('b', '', 'Call for price'));
+      var book = callLink('fmm-book', '', 'Book Now', false);
+      book.setAttribute('aria-label', 'Call to book ' + r[0] + ' to ' + r[2]);
+      end.appendChild(book);
+      row.appendChild(end);
+      list.appendChild(row);
+    });
+    return list;
+  }
+
+  function phoneFooter() {
+    var foot = el('div', 'fmm-foot');
+    var quick = el('div', 'fmm-quick');
+    quick.appendChild(el('p', '', 'Quick Link'));
+    var links = el('nav', 'fmm-links');
+    [['About Us', '/about'], ['Contact Us', '/contact'], ['Refund Policy', '/refund-cancellation'], ['Charges & Fees', '/charges-fees'], ['Privacy Policy', '/privacy'], ['Terms & Conditions', '/terms-condition']].forEach(function (l) {
+      var a = el('a', '', l[0]);
+      a.href = l[1];
+      links.appendChild(a);
+    });
+    quick.appendChild(links);
+    quick.appendChild(el('p', '', 'Payment Methods'));
+    var pay = el('p', 'fmm-pay');
+    pay.appendChild(icon('fa-credit-card'));
+    pay.appendChild(document.createTextNode(' Major credit and debit cards'));
+    quick.appendChild(pay);
+    foot.appendChild(quick);
+    if (conf.disclaimer) {
+      var d = el('p', 'fmm-disclaimer');
+      d.appendChild(el('b', '', 'Disclaimer : '));
+      d.appendChild(document.createTextNode(conf.disclaimer));
+      foot.appendChild(d);
+    }
+    var company = document.querySelector('.fcompany');
+    if (company) foot.appendChild(el('p', 'fmm-company', company.textContent.trim()));
+    return foot;
+  }
+
+  function phoneCard(box, x) {
+    var card = el('div', 'fmm');
+    x.className = 'fmm-x';
+    card.appendChild(phoneBar('top'));
+    card.appendChild(x);
+    var hero = el('div', 'fmm-hero');
+    if (help.image) {
+      var img = el('img', 'fmm-img');
+      img.src = help.image; img.alt = 'A support agent'; img.width = 150; img.height = 150;
+      hero.appendChild(img);
+    }
+    var title = el('h2', 'fmm-title', help.title || 'Need help?');
+    title.id = 'fm-help-title';
+    hero.appendChild(title);
+    if (help.subtitle) hero.appendChild(el('p', 'fmm-sub', help.subtitle));
+    hero.appendChild(callLink('fmm-call', 'fa-phone-volume', '', true));
+    hero.appendChild(el('p', 'fmm-line24', help.helpline || '24/7 Helpline'));
+    var grid = el('div', 'fmm-grid');
+    (help.services || []).forEach(function (name) { grid.appendChild(callLink('fmm-service', '', name, false)); });
+    hero.appendChild(grid);
+    card.appendChild(hero);
+    card.appendChild(phoneSearch(box));
+    card.appendChild(phoneFares());
+    card.appendChild(phoneFooter());
+    card.appendChild(phoneBar('bottom'));
+    return card;
+  }
+
   function showHelp(reason) {
     if (!help.enabled || helpSeen() || document.querySelector('.fm-help')) return false;
     var s = storage('sessionStorage');
     if (s) { try { s.setItem(HELP_SEEN, '1'); } catch (e) {} }
 
-    var box = el('div', 'fm-help');
+    var onPhone = window.matchMedia('(max-width: 767.98px)').matches;
+    var box = el('div', 'fm-help' + (onPhone ? ' fm-help--phone' : ''));
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-modal', 'true');
     box.setAttribute('aria-labelledby', 'fm-help-title');
@@ -184,35 +349,26 @@
     var x = el('button', 'fm-help-x', '\u00d7');
     x.type = 'button';
     x.setAttribute('aria-label', 'Close');
-    var head = el('div', 'fm-help-head');
-    head.appendChild(el('span', 'fm-help-badge', help.badge || ''));
-    head.appendChild(x);
-    card.appendChild(head);
+    card.appendChild(x);
+    var hero = el('div', 'fm-help-hero');
     if (help.image) {
       var img = el('img', 'fm-help-img');
-      img.src = help.image; img.alt = 'A support agent'; img.width = 640; img.height = 360;
-      card.appendChild(img);
+      img.src = help.image; img.alt = 'A support agent'; img.width = 440; img.height = 440;
+      hero.appendChild(img);
     }
     var title = el('h2', 'fm-help-title', help.title || 'Need help?');
     title.id = 'fm-help-title';
-    card.appendChild(title);
-    if (help.subtitle) card.appendChild(el('p', 'fm-help-sub', help.subtitle));
-    if (help.text) card.appendChild(el('p', 'fm-help-text', help.text));
-    var call = el('a', 'fm-help-call');
-    call.href = 'tel:' + (conf.phone || '');
-    call.setAttribute('data-call-number', '');
-    var lab = el('span', 'fm-help-call-label');
-    lab.appendChild(el('i', 'fa-solid fa-phone'));
-    lab.appendChild(document.createTextNode(' ' + (help.button || 'Call')));
-    call.appendChild(lab);
-    var num = el('span', 'fm-help-call-num', conf.phoneDisplay || conf.phone || '');
-    num.setAttribute('data-call-display', '');
-    call.appendChild(num);
-    if (help.buttonNote) call.appendChild(el('span', 'fm-help-call-note', help.buttonNote));
-    card.appendChild(call);
-    if (help.footer) card.appendChild(el('p', 'fm-help-foot', help.footer));
-    if (conf.independentNote) card.appendChild(el('p', 'fm-help-foot fm-help-note', conf.independentNote));
-    box.appendChild(card);
+    hero.appendChild(title);
+    if (help.subtitle) hero.appendChild(el('p', 'fm-help-sub', help.subtitle));
+    hero.appendChild(callLink('fm-help-call', 'fa-phone-volume', '', true));
+    hero.appendChild(el('p', 'fm-help-line', help.helpline || '24/7 Helpline'));
+    var grid = el('div', 'fm-help-grid');
+    (help.services || []).forEach(function (name) {
+      grid.appendChild(callLink('fm-help-service', '', name, false));
+    });
+    hero.appendChild(grid);
+    card.appendChild(hero);
+    box.appendChild(onPhone ? phoneCard(box, x) : card);
     document.body.appendChild(box);
     document.documentElement.classList.add('fm-help-open');
 

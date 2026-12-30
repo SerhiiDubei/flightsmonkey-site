@@ -16,16 +16,30 @@ function readJson(name, fallback) {
 
 // Help pop-up defaults live in code: on Vercel data/ is not bundled into the function, so the JSON is not readable there.
 const HELP_POPUP = {
-  enabled: true,
-  badge: '24/7 Customer Support',
-  title: 'Need Help With Your Booking?',
-  subtitle: "We're Just One Call Away!",
-  text: 'Our travel support team is ready to assist you with flight bookings, reservations and travel inquiries.',
-  button: 'Call our support team',
-  buttonNote: 'Speak with a Travel Specialist Today',
-  footer: 'Your travel assistance is just a phone call away.',
-  image: '/assets/images/agent.bf4ac55b.jpg',
-  showAfterSeconds: 8,
+  "enabled": true,
+  "stripe": "Save Time and get our best deals",
+  "title": "Book Flight Reservation With Us",
+  "subtitle": "Talk To A Travel Specialist Today",
+  "helpline": "24/7 Helpline",
+  "services": [
+    "Flight Booking",
+    "Flight Changes",
+    "Flight Upgrades",
+    "Unpublished Fares"
+  ],
+  "searchTitle": "Your Journey Starts Here",
+  "routes": [
+    ["Los Angeles","LAX","Honolulu","HNL"],
+    ["Dallas","DFW","Cancun","CUN"],
+    ["New York","JFK","Toronto","YYZ"],
+    ["Miami","MIA","San Jose","SJO"],
+    ["Atlanta","ATL","Orlando","MCO"],
+    ["Chicago","ORD","Las Vegas","LAS"],
+    ["Los Angeles","LAX","Singapore","SIN"],
+    ["New York","JFK","Bangkok","BKK"]
+  ],
+  "image": "/assets/images/help-agent.jpg",
+  "showAfterSeconds": 8
 };
 
 function deals() {
@@ -69,6 +83,7 @@ function clientConfig(phone, phoneDisplay) {
     helpPopup: Object.assign({}, HELP_POPUP, d.helpPopup || {}),
     adsCallConversion: cfg.analytics.adsCallConversion || '',
     independentNote: `${cfg.site.name} is an independent travel agency, not an airline.`,
+    disclaimer: independentText(cfg.site.name),
   };
   return JSON.stringify(conf).replace(/</g, '\\u003c');
 }
@@ -143,7 +158,7 @@ function reviewsHtml() {
 
 /** Tags added to every page: the calls stylesheet in <head>; GA4 (if set) and the calls script before </body>. */
 function headTags() {
-  return '<link href="/assets/css/calls.css?v=13" rel="stylesheet" />';
+  return '<link href="/assets/css/calls.css?v=17" rel="stylesheet" />';
 }
 
 function bodyTags(phone, phoneDisplay) {
@@ -153,7 +168,7 @@ function bodyTags(phone, phoneDisplay) {
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',${JSON.stringify(ga)});</script>` : '';
   return `${gaTags}
 <script id="fm-calls-config" type="application/json">${clientConfig(phone, phoneDisplay)}</script>
-<script src="/assets/js/calls.js?v=7" defer></script>`;
+<script src="/assets/js/calls.js?v=9" defer></script>`;
 }
 
 module.exports = { deals, dealsHtml, airlinesHtml, reviewsHtml, headTags, bodyTags, priceLabel,

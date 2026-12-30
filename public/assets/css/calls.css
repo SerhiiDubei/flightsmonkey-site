@@ -86,45 +86,109 @@
   .fm-popup { left: 12px; right: 12px; bottom: 88px; max-width: none; }
 }
 
-/* --- Help pop-up: full screen on phones, centred card on desktop -------- */
-.fm-help-open { overflow: hidden; }
-.fm-help {
-  position: fixed; inset: 0; z-index: 2000; display: flex; align-items: center; justify-content: center;
-  background: rgba(7,35,30,.55); animation: fm-help-fade .2s ease-out;
+/* --- Help pop-up: full scrollable page on phones, small card on desktop --- */
+html.fm-help-open, html.fm-help-open body { overflow: hidden; }
+.fm-help { position: fixed; inset: 0; z-index: 2147483000; background: #fff; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.fm-help-card { position: relative; background: #fff; color: var(--ink); text-align: center; }
+.fm-help-x { position: fixed; top: 8px; right: 8px; z-index: 3; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(7,35,30,.75); color: #fff; font-size: 24px; line-height: 1; cursor: pointer; }
+.fm-help-hero { padding: 20px 16px 22px; }
+.fm-help-img { width: 170px; height: 170px; border-radius: 50%; object-fit: cover; margin: 0 auto 16px; display: block; }
+.fm-help-title { font-size: 1.45rem; margin: 0 0 8px; color: var(--ink); }
+.fm-help-sub { font-weight: 700; font-size: 1.05rem; margin: 0 0 16px; }
+.fm-help-call { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 16px; border-radius: 999px; background: var(--gold); color: var(--ink); font-size: 1.45rem; font-weight: 800; text-decoration: none; white-space: nowrap; }
+.fm-help-line { font-size: 2rem; font-weight: 800; margin: 16px 0 12px; line-height: 1.15; }
+.fm-help-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fm-help-service { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px; border-radius: 6px; background: var(--ink); color: #fff; font-size: .92rem; text-decoration: none; }
+/* Hover: the button gets darker, its text keeps its colour (the site-wide a:hover would turn it green and underline it) */
+.fm-help-service, .fm-help-call { transition: background-color .15s ease; }
+.fm-help-service:hover { background: #000; color: #fff; text-decoration: none; }
+.fm-help-call:hover { background: #d4951a; color: var(--ink); text-decoration: none; }
+@media (min-width: 768px) {
+  .fm-help { background: rgba(7,35,30,.6); display: flex; padding: 24px; }
+  .fm-help-card { margin: auto; width: 100%; max-width: 420px; border-radius: 16px; overflow: hidden; box-shadow: 0 24px 64px rgba(0,0,0,.35); }
+  .fm-help-x { position: absolute; }
+  .fm-help-img { width: 120px; height: 120px; margin-bottom: 12px; }
+  .fm-help-title { font-size: 1.3rem; }
+  .fm-help-line { font-size: 1.4rem; }
 }
-@keyframes fm-help-fade { from { opacity: 0; } to { opacity: 1; } }
-.fm-help-card {
-  position: relative; width: min(440px, 92vw); max-height: 94vh; overflow-y: auto;
-  background: var(--surface); border-radius: 22px; padding: var(--s4); text-align: center;
-  box-shadow: var(--shadow-lg);
-}
-.fm-help-badge {
-  display: inline-block; background: var(--emerald-100); color: var(--emerald-600);
-  font-weight: 600; font-size: .85rem; padding: 6px 14px; border-radius: 999px;
-}
-.fm-help-x {
-  flex: none; width: 36px; height: 36px; border: 0; background: transparent;
-  font-size: 28px; line-height: 1; cursor: pointer; color: var(--text);
-}
-.fm-help-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
-.fm-help-img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: 70% 40%; border-radius: 16px; margin: var(--s3) 0; }
-.fm-help-title { font-size: 1.5rem; font-weight: 800; color: var(--ink); margin: var(--s3) 0 var(--s2); line-height: 1.2; }
-.fm-help-sub { font-size: 1.2rem; font-weight: 700; color: var(--emerald-500); margin: 0 0 var(--s2); }
-.fm-help-text { font-size: 1rem; color: var(--text-muted); margin: 0 0 var(--s4); }
-.fm-help-call {
-  display: flex; flex-direction: column; align-items: center; gap: 4px;
-  background: var(--emerald-500); color: #fff; border-radius: 16px; padding: var(--s4) var(--s3); text-decoration: none;
-}
-.fm-help-call:hover { background: var(--emerald-600); color: #fff; }
-.fm-help-call-label { font-size: 1rem; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; }
-.fm-help-call-num { font-size: 1.9rem; font-weight: 800; line-height: 1.1; white-space: nowrap; }
-.fm-help-call-note { font-size: .95rem; opacity: .95; }
-.fm-help-foot { margin: var(--s3) 0 0; font-size: .9rem; color: var(--text-muted); }
-.fm-help-foot.fm-help-note { font-size: .75rem; margin-top: var(--s2); }
-@media (max-width: 767.98px) {
-  .fm-help { align-items: stretch; background: var(--surface); }
-  .fm-help-card { width: 100%; max-height: none; height: 100%; border-radius: 0; box-shadow: none; display: flex; flex-direction: column; justify-content: center; padding: var(--s4); }
-  .fm-help-img { aspect-ratio: 4 / 3; }
+
+/* --- Help pop-up on phones: 1:1 to the client's reference (sizes measured at 390px) --- */
+@font-face { font-family: 'Roboto'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(/assets/fonts/roboto-latin.woff2) format('woff2'); }
+.fm-help--phone { display: block; padding: 0; background: #fff; }
+.fmm { --fmm-blue: #0078d2; position: relative; max-width: 520px; margin: 0 auto; background: #fff; color: #000; font-family: Roboto, system-ui, sans-serif; font-size: 16px; line-height: 1.43; text-align: center; }
+.fmm a, .fmm a:hover { text-decoration: none; }
+.fmm p, .fmm h2, .fmm h3 { margin: 0; font-family: inherit; letter-spacing: normal; }
+.fmm b { color: inherit; }
+.fmm button { font-family: inherit; cursor: pointer; }
+.fmm-bar { position: sticky; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 22px; height: 65px; border: solid var(--fmm-blue); border-width: 1px 15px 2px; background: #fff; color: #000; }
+.fmm-bar:hover { background: #eef6fd; color: #000; }
+.fmm-bar--top { top: 0; padding-right: 34px; gap: 16px; }
+.fmm-bar--bottom { bottom: 0; height: calc(65px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); }
+.fmm-bar-ico { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--fmm-blue); color: #fff; font-size: 24px; }
+.fmm-bar-txt { display: flex; flex-direction: column; white-space: nowrap; }
+.fmm-bar-txt span { color: #606575; font-size: 16px; line-height: 22px; }
+.fmm-bar-txt b { font-size: 25px; font-weight: 600; line-height: 28px; }
+.fmm-x { position: sticky; z-index: 3; top: 10px; float: right; width: 44px; height: 44px; margin: -55px 16px 0 0; padding: 0; border: 0; background: transparent; color: #606575; font-size: 30px; line-height: 44px; }
+.fmm-hero { clear: both; padding: 16px 15px 60px; }
+.fmm-img { display: block; width: 150px; height: 150px; margin: 0 auto 18px; border-radius: 50%; object-fit: cover; }
+.fmm .fmm-title { color: #000; font-size: 19.5px; font-weight: 500; line-height: 20px; }
+.fmm .fmm-sub { margin-top: 17px; color: #000; font-size: 18px; font-weight: 700; line-height: 25px; }
+.fmm-call { display: flex; align-items: center; justify-content: center; gap: 12px; height: 57px; margin-top: 21px; border-radius: 50px; background: var(--fmm-blue); color: #fff; font-size: 27px; font-weight: 600; white-space: nowrap; }
+.fmm-call i { font-size: 32px; }
+.fmm-call .fm-help-num { animation: fmm-blink 2s linear infinite; }
+@keyframes fmm-blink { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .fmm-call .fm-help-num { animation: none; } }
+.fmm .fmm-line24 { margin: 10px 0; color: #17233e; font-size: 30px; font-weight: 700; line-height: 42px; }
+.fmm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; padding: 0 6px; }
+.fmm-service { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 4px; border-radius: 5px; background: var(--fmm-blue); color: #fff; font-size: 14px; }
+.fmm-search { padding: 15px 15px 14px; background: var(--fmm-blue); }
+.fmm .fmm-search h3 { margin-bottom: 10px; color: #fff; font-size: 20px; font-weight: 600; line-height: 28px; }
+.fmm-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; height: 50px; margin-bottom: 10px; padding: 3px 5px; border: 1px solid #fff; border-radius: 30px; }
+.fmm-tab { border: 0; border-radius: 20px; background: transparent; color: #fff; font-size: 12px; font-weight: 600; text-transform: uppercase; }
+.fmm-tab[aria-pressed="true"] { background: #fff; color: #000; }
+.fmm-field { display: flex; align-items: center; gap: 12px; width: 100%; height: 60px; margin-bottom: 10px; padding: 0 10px; border: 0; border-radius: 5px; background: #fff; color: rgba(0,0,0,.81); font-size: 16px; font-weight: 600; text-align: left; }
+.fmm-field i { color: #000; font-size: 13px; }
+.fmm-field .fa-plane-departure { color: var(--fmm-blue); }
+.fmm-field .fmm-swap { margin-left: auto; font-size: 15px; transform: rotate(90deg); }
+.fmm-go { width: 100%; height: 59px; border: 0; border-radius: 5px; background: #000; color: #fff; font-size: 16px; text-transform: uppercase; }
+.fmm-fares { padding: 50px 6px 10px; }
+.fmm-fare { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 89px; margin-bottom: 20px; padding: 10px; border-radius: 5px; background: rgba(241,241,241,.68); color: var(--fmm-blue); text-align: left; white-space: nowrap; }
+.fmm-fare b { font-weight: 500; line-height: 23px; }
+.fmm-fare-logo { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--fmm-blue); color: #fff; }
+.fmm-stop { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+.fmm-stop small { overflow: hidden; color: #697488; font-size: 13px; line-height: 19px; text-overflow: ellipsis; }
+.fmm-line { flex: none; position: relative; width: 40px; padding-bottom: 8px; border-bottom: 1px dashed #ccc; text-align: center; }
+.fmm-line::before, .fmm-line::after { content: ''; position: absolute; bottom: -5px; width: 9px; height: 9px; border-radius: 50%; background: #ddd; }
+.fmm-line::before { left: 0; }
+.fmm-line::after { right: 0; }
+.fmm-fare-end { flex: none; display: flex; flex-direction: column; align-items: flex-end; }
+.fmm-fare-end b { font-size: 15px; }
+.fmm-book { display: flex; align-items: center; justify-content: center; width: 84px; height: 40px; border-radius: 5px; background: var(--fmm-blue); color: #fff; font-size: 14px; }
+.fmm-quick { padding: 30px 15px 24px; background: #f1f7fd; color: #333; }
+.fmm .fmm-quick p { margin-bottom: 14px; color: #333; }
+.fmm-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px 20px; margin-bottom: 18px; }
+.fmm-links a { padding: 5px 10px; border: 1px solid #393535; border-radius: 5px; color: #393535; }
+.fmm .fmm-quick .fmm-pay { margin: 0; color: #000; font-size: 18px; }
+.fmm .fmm-disclaimer { padding: 15px; background: var(--fmm-blue); color: #fff; font-size: 15px; text-align: justify; }
+.fmm .fmm-company { padding: 22px 15px 26px; background: #000; color: #fff; }
+/* Hover and press: the button gets darker, its text stays white */
+.fmm-call, .fmm-service, .fmm-book, .fmm-go, .fmm-links a { transition: background-color .15s ease; }
+.fmm-call:hover, .fmm-service:hover, .fmm-book:hover, .fmm-call:active, .fmm-service:active, .fmm-book:active { background: #005fa8; color: #fff; }
+.fmm-go:hover { background: #222; }
+.fmm-links a:hover { background: #393535; color: #fff; }
+.fmm :focus-visible { outline: 3px solid #ffb703; outline-offset: 2px; }
+@media (max-width: 374px) {
+  .fmm-bar { gap: 12px; }
+  .fmm-bar--top { gap: 8px; }
+  .fmm-bar-ico { width: 40px; height: 40px; font-size: 19px; }
+  .fmm-bar-txt span { font-size: 13px; }
+  .fmm-fare { gap: 4px; padding: 10px 6px; }
+  .fmm-fare-logo { width: 28px; height: 28px; font-size: 13px; }
+  .fmm-stop small { font-size: 11px; }
+  .fmm-bar-txt b { font-size: 21px; }
+  .fmm-call { font-size: 23px; }
+  .fmm-service { font-size: 13px; }
+  .fmm-line { width: 28px; }
 }
 
 /* --- Trust: airline logos and reviews (ТЗ 6) --------------------------- */

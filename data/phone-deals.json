@@ -5,22 +5,88 @@
     "title": "Phone-only deals",
     "subtitle": "Fares you will not find online",
     "items": [
-      { "route": "Flights to Hawaii", "note": "Ask an agent for today's phone-only fare", "price": null },
-      { "route": "Flights to Mexico", "note": "Ask an agent for today's phone-only fare", "price": null },
-      { "route": "Flights to Canada", "note": "Ask an agent for today's phone-only fare", "price": null }
+      {
+        "route": "Flights to Hawaii",
+        "note": "Ask an agent for today's phone-only fare",
+        "price": null
+      },
+      {
+        "route": "Flights to Mexico",
+        "note": "Ask an agent for today's phone-only fare",
+        "price": null
+      },
+      {
+        "route": "Flights to Canada",
+        "note": "Ask an agent for today's phone-only fare",
+        "price": null
+      }
     ]
   },
   "helpPopup": {
     "enabled": true,
-    "badge": "24/7 Customer Support",
-    "title": "Need Help With Your Booking?",
-    "subtitle": "We're Just One Call Away!",
-    "text": "Our travel support team is ready to assist you with flight bookings, reservations and travel inquiries.",
-    "button": "Call our support team",
-    "buttonNote": "Speak with a Travel Specialist Today",
-    "footer": "Your travel assistance is just a phone call away.",
-    "image": "/assets/images/agent.bf4ac55b.jpg",
-    "showAfterSeconds": 8
+    "stripe": "Save Time and get our best deals",
+    "title": "Book Flight Reservation With Us",
+    "subtitle": "Talk To A Travel Specialist Today",
+    "helpline": "24/7 Helpline",
+    "services": [
+      "Flight Booking",
+      "Flight Changes",
+      "Flight Upgrades",
+      "Unpublished Fares"
+    ],
+    "searchTitle": "Your Journey Starts Here",
+    "image": "/assets/images/help-agent.jpg",
+    "showAfterSeconds": 8,
+    "routes": [
+      [
+        "Los Angeles",
+        "LAX",
+        "Honolulu",
+        "HNL"
+      ],
+      [
+        "Dallas",
+        "DFW",
+        "Cancun",
+        "CUN"
+      ],
+      [
+        "New York",
+        "JFK",
+        "Toronto",
+        "YYZ"
+      ],
+      [
+        "Miami",
+        "MIA",
+        "San Jose",
+        "SJO"
+      ],
+      [
+        "Atlanta",
+        "ATL",
+        "Orlando",
+        "MCO"
+      ],
+      [
+        "Chicago",
+        "ORD",
+        "Las Vegas",
+        "LAS"
+      ],
+      [
+        "Los Angeles",
+        "LAX",
+        "Singapore",
+        "SIN"
+      ],
+      [
+        "New York",
+        "JFK",
+        "Bangkok",
+        "BKK"
+      ]
+    ]
   },
   "popup": {
     "enabled": true,
